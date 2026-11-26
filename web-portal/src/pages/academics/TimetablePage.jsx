@@ -63,20 +63,29 @@ function normalizeReceipt(receipt) {
 export default function TimetablePage() {
   const { user } = useAuth();
 
+  const subRoles = Array.isArray(user?.subRoles) ? user.subRoles : [];
   const isSuperAdmin = user?.adminTier === 'SUPER_ADMIN';
   const isHod =
     user?.adminTier === 'HOD_ADMIN' ||
-    (Array.isArray(user?.subRoles) && user.subRoles.includes('HOD'));
+    subRoles.includes('HOD');
   const secCode = String(user?.sectionCode || '').toUpperCase();
   const isAdmOrExm =
     (user?.baseRole === 'ADMIN' || user?.adminTier === 'REGULAR_ADMIN') &&
     (secCode === 'ADM' || secCode === 'EXM');
-  const canManageTimetable = isSuperAdmin || isHod || isAdmOrExm;
+  const isClassCoordinator =
+    user?.baseRole === 'FACULTY' && subRoles.includes('CLASS_COORDINATOR');
+  const assignedSection = isClassCoordinator
+    ? String(user?.assignedSection || user?.sectionCode || '').trim().toUpperCase()
+    : '';
+  const isDeptLocked = (isHod || isClassCoordinator) && !isSuperAdmin && !isAdmOrExm;
+  const isSectionLocked =
+    isClassCoordinator && !isSuperAdmin && !isHod && !isAdmOrExm && Boolean(assignedSection);
+  const canManageTimetable = isSuperAdmin || isHod || isAdmOrExm || isClassCoordinator;
 
   const [filters, setFilters] = useState({
     department: user?.department || 'CSE',
     semester: user?.semester || 3,
-    section: 'A',
+    section: assignedSection || 'A',
   });
   const [slots, setSlots] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -92,7 +101,7 @@ export default function TimetablePage() {
   const [slotForm, setSlotForm] = useState({
     department: user?.department || 'CSE',
     semester: user?.semester || 3,
-    section: 'A',
+    section: assignedSection || 'A',
     day_of_week: 1,
     period_no: 1,
     subject_code: '',
@@ -133,7 +142,7 @@ export default function TimetablePage() {
       let nextFilters = {
         department: user?.department || 'CSE',
         semester: user?.semester || 3,
-        section: 'A',
+        section: assignedSection || 'A',
       };
 
       if (user?.baseRole === 'STUDENT') {
@@ -206,10 +215,9 @@ export default function TimetablePage() {
     if (!canManageTimetable) return;
     const defaultTimes = DEFAULT_PERIOD_TIMES[periodNum] || { start: '', end: '' };
     setSlotForm({
-      department:
-        isHod && !isSuperAdmin && !isAdmOrExm ? user?.department || filters.department : filters.department,
+      department: isDeptLocked ? user?.department || filters.department : filters.department,
       semester: Number(filters.semester),
-      section: filters.section,
+      section: isSectionLocked ? assignedSection : filters.section,
       day_of_week: dayNum,
       period_no: periodNum,
       subject_code: existingSlot?.subject_code || '',
@@ -280,12 +288,11 @@ export default function TimetablePage() {
                   setShowForm((v) => !v);
                   setSlotForm((prev) => ({
                     ...prev,
-                    department:
-                      isHod && !isSuperAdmin && !isAdmOrExm
-                        ? user?.department || filters.department
-                        : filters.department,
+                    department: isDeptLocked
+                      ? user?.department || filters.department
+                      : filters.department,
                     semester: filters.semester,
-                    section: filters.section,
+                    section: isSectionLocked ? assignedSection : filters.section,
                   }));
                 }}
                 className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#EA580C] hover:bg-[#C2410C] text-white text-xs font-semibold transition shadow-sm"
@@ -407,7 +414,7 @@ export default function TimetablePage() {
                 <select
                   value={slotForm.department}
                   onChange={(e) => setSlotForm({ ...slotForm, department: e.target.value })}
-                  disabled={isHod && !isSuperAdmin && !isAdmOrExm}
+                  disabled={isDeptLocked}
                   className="w-full px-3 py-2 bg-[#FBFBFC] border border-[#EBEBEF] rounded-xl text-xs text-zinc-900 disabled:bg-zinc-100"
                 >
                   {DEPARTMENTS.map((d) => (
@@ -435,7 +442,8 @@ export default function TimetablePage() {
                   type="text"
                   value={slotForm.section}
                   onChange={(e) => setSlotForm({ ...slotForm, section: e.target.value })}
-                  className="w-full px-3 py-2 bg-[#FBFBFC] border border-[#EBEBEF] rounded-xl text-xs text-zinc-900"
+                  disabled={isSectionLocked}
+                  className="w-full px-3 py-2 bg-[#FBFBFC] border border-[#EBEBEF] rounded-xl text-xs text-zinc-900 disabled:bg-zinc-100"
                   required
                 />
               </div>

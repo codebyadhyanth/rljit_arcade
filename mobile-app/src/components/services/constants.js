@@ -113,6 +113,7 @@ export function getUserRoles(user) {
   const isPlacement = isSuper || sec === 'PLC';
   const isExam = isSuper || sec === 'EXM';
   const isFaculty = baseRole === 'FACULTY';
+  const isClassCoordinator = isFaculty && subRoles.includes('CLASS_COORDINATOR');
   const isStudent = baseRole === 'STUDENT';
   const isAdmin = isSuper || baseRole === 'ADMIN';
 
@@ -126,6 +127,7 @@ export function getUserRoles(user) {
     isPlacement,
     isExam,
     isFaculty,
+    isClassCoordinator,
     isStudent,
     isAdmin,
     sectionCode: sec,

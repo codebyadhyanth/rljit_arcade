@@ -182,6 +182,7 @@ export async function provisionAuthority(req, res) {
       phone,
       department,
       sectionCode,
+      assignedSection,
       subRoles = [],
       classification,
       cabinRoom,
@@ -207,12 +208,15 @@ export async function provisionAuthority(req, res) {
 
     const authType = authorityType.toUpperCase();
     const dept = department ? department.trim().toUpperCase() : null;
-    const sec = sectionCode ? sectionCode.trim().toUpperCase() : null;
+    const rawSection = sectionCode ?? assignedSection;
+    const sec = rawSection ? String(rawSection).trim().toUpperCase() : null;
 
     let baseRole = '';
     let adminTier = null;
     let permissions = [];
-    let assignedSubRoles = Array.isArray(subRoles) ? [...subRoles] : [];
+    let assignedSubRoles = Array.isArray(subRoles)
+      ? [...new Set(subRoles.map((r) => String(r).trim().toUpperCase()).filter(Boolean))]
+      : [];
     let redirectUrl = '';
     let targetRoleTable = '';
 
@@ -441,6 +445,7 @@ export async function provisionAuthority(req, res) {
         permissions,
         department: dept,
         sectionCode: sec,
+        assignedSection: sec,
       },
       dbReceipt: {
         persisted: true,
@@ -881,6 +886,7 @@ export async function login(req, res) {
         permissions: user.permissions || [],
         department: user.department,
         sectionCode: user.section_code,
+        assignedSection: user.section_code || null,
         tokenVersion: user.token_version || 1,
       },
       JWT_SECRET,
@@ -904,6 +910,7 @@ export async function login(req, res) {
         permissions: user.permissions,
         department: user.department,
         sectionCode: user.section_code,
+        assignedSection: user.section_code || null,
         mustChangePassword: user.must_change_password,
       },
       auditReceipt: {

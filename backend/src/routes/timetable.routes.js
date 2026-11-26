@@ -17,19 +17,22 @@ function requireTimetableManager(req, res, next) {
     return res.status(401).json({ success: false, error: 'Unauthorized' });
   }
 
+  const subRoles = Array.isArray(req.user.subRoles) ? req.user.subRoles : [];
   const secCode = String(req.user.sectionCode || '').trim().toUpperCase();
   const isSuperAdmin = req.user.adminTier === 'SUPER_ADMIN';
   const isHod =
     req.user.adminTier === 'HOD_ADMIN' ||
-    (Array.isArray(req.user.subRoles) && req.user.subRoles.includes('HOD'));
+    subRoles.includes('HOD');
   const isAdmOrExmAdmin =
     (req.user.baseRole === 'ADMIN' || req.user.adminTier === 'REGULAR_ADMIN') &&
     (secCode === 'ADM' || secCode === 'EXM');
+  const isClassCoordinator =
+    req.user.baseRole === 'FACULTY' && subRoles.includes('CLASS_COORDINATOR');
 
-  if (!isSuperAdmin && !isHod && !isAdmOrExmAdmin) {
+  if (!isSuperAdmin && !isHod && !isAdmOrExmAdmin && !isClassCoordinator) {
     return res.status(403).json({
       success: false,
-      error: 'Forbidden: HOD, ADM/EXM Admin, or Super Admin privileges required',
+      error: 'Forbidden: HOD, Class Coordinator, ADM/EXM Admin, or Super Admin privileges required',
     });
   }
   return next();

@@ -84,6 +84,8 @@ export async function verifyJWT(req, res, next) {
     req.user = {
       ...decoded,
       userId,
+      subRoles: Array.isArray(decoded.subRoles) ? decoded.subRoles : [],
+      assignedSection: decoded.assignedSection ?? decoded.sectionCode ?? null,
       tokenVersion: dbUser.token_version,
     };
 

@@ -44,7 +44,8 @@ export default function MobileAcademicsTools({ initialSection = 'attendance', pr
   const roles = getUserRoles(user);
   const currentUserId = user?.id || user?.userId;
   const canMarkRecords = roles.isFaculty || roles.isHod || roles.isSuper;
-  const canManageTimetable = roles.isSuper || roles.isHod || roles.isAdmission || roles.isExam;
+  const canManageTimetable =
+    roles.isSuper || roles.isHod || roles.isAdmission || roles.isExam || roles.isClassCoordinator;
 
   const [sectionTab, setSectionTab] = useState(initialSection); // 'attendance' | 'cie' | 'timetable'
   useEffect(() => {

@@ -24,17 +24,29 @@ function parseStrictInt(value) {
 
 function getCallerContext(user = {}) {
   const userId = user.userId || user.id;
+  const subRoles = Array.isArray(user.subRoles) ? user.subRoles : [];
   const secCode = String(user.sectionCode || '').trim().toUpperCase();
+  const assignedSection = String(user.assignedSection || user.sectionCode || '').trim().toUpperCase();
   const isSuperAdmin = user.adminTier === 'SUPER_ADMIN';
   const isHod =
     user.adminTier === 'HOD_ADMIN' ||
-    (Array.isArray(user.subRoles) && user.subRoles.includes('HOD'));
+    subRoles.includes('HOD');
   const isAdmOrExmAdmin =
     (user.baseRole === 'ADMIN' || user.adminTier === 'REGULAR_ADMIN') &&
     (secCode === 'ADM' || secCode === 'EXM');
+  const isClassCoordinator =
+    user.baseRole === 'FACULTY' && subRoles.includes('CLASS_COORDINATOR');
   const callerDept = String(user.department || '').trim().toUpperCase();
 
-  return { userId, isSuperAdmin, isHod, isAdmOrExmAdmin, callerDept };
+  return {
+    userId,
+    isSuperAdmin,
+    isHod,
+    isAdmOrExmAdmin,
+    isClassCoordinator,
+    callerDept,
+    assignedSection,
+  };
 }
 
 function normalizeOptionalText(val) {
@@ -152,11 +164,18 @@ export async function upsertTimetableSlots(req, res) {
   try {
     await ensureDatabaseExists();
 
-    const { isSuperAdmin, isHod, isAdmOrExmAdmin, callerDept } = getCallerContext(req.user);
-    if (!isSuperAdmin && !isHod && !isAdmOrExmAdmin) {
+    const {
+      isSuperAdmin,
+      isHod,
+      isAdmOrExmAdmin,
+      isClassCoordinator,
+      callerDept,
+      assignedSection,
+    } = getCallerContext(req.user);
+    if (!isSuperAdmin && !isHod && !isAdmOrExmAdmin && !isClassCoordinator) {
       return res.status(403).json({
         success: false,
-        error: 'Forbidden: HOD, ADM/EXM Admin, or Super Admin privileges required',
+        error: 'Forbidden: HOD, Class Coordinator, ADM/EXM Admin, or Super Admin privileges required',
       });
     }
 
@@ -189,10 +208,24 @@ export async function upsertTimetableSlots(req, res) {
         });
       }
 
-      if ((isHod && !isSuperAdmin || (!isSuperAdmin && !isAdmOrExmAdmin)) && (!callerDept || callerDept !== dept)) {
+      if (!isSuperAdmin && !isAdmOrExmAdmin && (!callerDept || callerDept !== dept)) {
         return res.status(403).json({
           success: false,
           error: `Department Scope Violation: Cannot manage timetable for department '${dept}'`,
+        });
+      }
+
+      if (
+        isClassCoordinator &&
+        !isSuperAdmin &&
+        !isHod &&
+        !isAdmOrExmAdmin &&
+        assignedSection &&
+        assignedSection !== sec
+      ) {
+        return res.status(403).json({
+          success: false,
+          error: `Section Scope Violation: Class Coordinator for section '${assignedSection}' cannot manage timetable for section '${sec}'`,
         });
       }
 

@@ -1,0 +1,180 @@
+{
+  "source_root": "C:\\Users\\shrey\\Desktop\\rljit data",
+  "generated_at": "2026-11-26T08:00:00Z",
+  "inventory": {
+    "total_files_excl_git": 369,
+    "total_size_mb": 969.63,
+    "csv_files_count": 16,
+    "downloaded_files": {
+      "pdf": 351,
+      "xlsx": 1,
+      "txt": 1,
+      "unsupported_by_document_controller": [
+        "rljit_downloads/facilities/*.xlsx (not in DOC_ALLOWED_EXTENSIONS: .pdf,.txt,.md,.csv,.png,.jpg,.jpeg,.webp)"
+      ]
+    }
+  },
+  "departments": [
+    {
+      "scraped_name": "Department of Computer Science and Engineering",
+      "backend_code": "CSE",
+      "hod_name": "Dr. Sunil Kumar R M",
+      "established_year": 2001,
+      "intake": 180,
+      "faculty_rows_in_csv": 25
+    },
+    {
+      "scraped_name": "Department of Electronics and Communication Engineering",
+      "backend_code": "ECE",
+      "hod_name": "Dr. Shilpakala V",
+      "established_year": 2001,
+      "intake": 60,
+      "faculty_rows_in_csv": 18
+    },
+    {
+      "scraped_name": "Department of Mechanical Engineering",
+      "backend_code": "ME",
+      "hod_name": "Dr. Lokesh Yadhav B R",
+      "established_year": 2003,
+      "intake": 60,
+      "faculty_rows_in_csv": 17
+    },
+    {
+      "scraped_name": "Computer Science & Engineering (Artificial Intelligence & Machine Learning)",
+      "backend_code": "AIML",
+      "hod_name": "Dr Manjunatha B N",
+      "established_year": 2022,
+      "intake": 120,
+      "faculty_rows_in_csv": 16
+    },
+    {
+      "scraped_name": "Computer Science & Engineering (Data Science)",
+      "backend_code": "DS",
+      "hod_name": "Dr. Manjunatha N",
+      "established_year": 2022,
+      "intake": 60,
+      "faculty_rows_in_csv": 1
+    },
+    {
+      "scraped_name": "Department of Computer Science (Cyber Security)",
+      "backend_code": "CY",
+      "hod_name": "Dr Basavaraj S Pol",
+      "established_year": 2023,
+      "intake": 60,
+      "faculty_rows_in_csv": 2
+    },
+    {
+      "scraped_name": "Department of Allied Sciences",
+      "backend_code": "ALLIED_SCIENCE",
+      "hod_name": "Dr. Prachalith N.C",
+      "established_year": 2001,
+      "intake": 480,
+      "faculty_rows_in_csv": 22
+    },
+    {
+      "scraped_name": "Master of Business Administration",
+      "backend_code": "MBA",
+      "hod_name": "Dr Allah Bakash",
+      "established_year": null,
+      "intake": 60,
+      "faculty_rows_in_csv": 1
+    },
+    {
+      "scraped_name": "Department of Computer Science and Engineering - M.Tech",
+      "backend_code": "MTECH",
+      "hod_name": "Dr. Sunil Kumar R M",
+      "established_year": 2001,
+      "intake": 30,
+      "faculty_rows_in_csv": 29
+    }
+  ],
+  "backend_mappings": {
+    "provision_authority": {
+      "endpoint": "POST /api/v1/super-admin/provision-authority",
+      "required_fields": ["authorityType", "fullName", "email", "phone"],
+      "optional_fields": ["department", "sectionCode", "subRoles", "classification", "cabinRoom", "designation", "password"],
+      "sources": {
+        "HOD": {
+          "csv": "rljit_data/rljit_departments_overview.csv",
+          "authorityType": "HOD",
+          "field_map": {
+            "fullName": "hod_name",
+            "department": "department_name -> departments[].backend_code",
+            "designation": "'Head & Professor' (or matched from rljit_departments_faculty.csv)"
+          },
+          "note": "MTECH shares Dr. Sunil Kumar R M with CSE; backend enforces 1 active HOD per department code."
+        },
+        "FACULTY": {
+          "csv": "rljit_data/rljit_departments_faculty.csv",
+          "authorityType": "FACULTY",
+          "total_rows": 131,
+          "field_map": {
+            "fullName": "faculty_name",
+            "department": "department_name -> departments[].backend_code",
+            "designation": "designation",
+            "classification": "category (e.g. faculty / non-teaching)"
+          },
+          "note": "CSV has no personal email/phone; seeder must synthesize unique @rljit.in email & 10-digit phone for blind-index uniqueness."
+        },
+        "REGULAR_ADMIN": {
+          "csv": "rljit_data/rljit_about_leadership.csv",
+          "authorityType": "REGULAR_ADMIN",
+          "valid_section_codes": ["ADM", "ACC", "PLC", "SPT", "MGT", "PRN", "EXM"],
+          "sample_map": {
+            "PRN": "Dr. Murali G (Principal, RLJIT)",
+            "MGT": "Sri J Nagendra Swamy (CEO) / Sri G H Nagaraj (Chairman)"
+          }
+        }
+      }
+    },
+    "college_info": {
+      "endpoint": "POST /api/v1/college-info",
+      "table": "college_metadata",
+      "required_fields": ["section_key", "title", "content"],
+      "optional_fields": ["source_url"],
+      "section_mappings": [
+        { "section_key": "ABOUT_LEADERSHIP", "csv": "rljit_data/rljit_about_leadership.csv", "rows": 20 },
+        { "section_key": "CONTACT_ADMISSIONS", "csv": "rljit_data/rljit_contact_admissions.csv", "rows": 7 },
+        { "section_key": "DEPARTMENTS_OVERVIEW", "csv": "rljit_data/rljit_departments_overview.csv", "rows": 9 },
+        { "section_key": "DEPARTMENTS_LABS", "csv": "rljit_data/rljit_departments_labs.csv", "rows": 32 },
+        { "section_key": "DEPARTMENTS_NEWS", "csv": "rljit_data/rljit_departments_news.csv", "rows": 45 },
+        { "section_key": "FACILITIES", "csv": "rljit_data/rljit_facilities.csv", "rows": 7 },
+        { "section_key": "NEWS_ANNOUNCEMENTS", "csv": "rljit_data/rljit_news_announcements.csv", "rows": 296 },
+        { "section_key": "STUDENT_SUPPORT", "csv": "rljit_data/rljit_student_support.csv", "rows": 8 },
+        { "section_key": "ACADEMICS_LINKS", "csv": "rljit_data/rljit_academics.csv", "rows": 47 },
+        { "section_key": "GOVERNANCE_COMMITTEES", "csv": "rljit_data/rljit_governance.csv", "rows": 96 }
+      ]
+    },
+    "documents": {
+      "endpoint": "POST /api/v1/documents",
+      "table": "institutional_documents",
+      "required_fields": ["title", "category", "file_name", "storage_path"],
+      "optional_fields": ["description", "department", "semester", "subject_code", "access_tier", "mime_type", "file_size"],
+      "index_csvs": [
+        "rljit_data/rljit_downloadable_documents.csv (364 rows)",
+        "rljit_download_manifest.csv (364 rows with local_path, file_size_bytes, sha256)"
+      ],
+      "rbac_tier_classification": {
+        "STUDENT_PUBLIC": [
+          "rljit_downloads/about_leadership/* (3 PDFs: Trust, Leadership)",
+          "rljit_downloads/academics/* (69 PDFs: CO-POs, IQAC manual, Quality policy, SSR, Calendars, Feedback reports)",
+          "rljit_downloads/departments/*/achievements_and_news/* (21 PDFs)",
+          "rljit_downloads/departments/*/labs_and_publications/* (6 PDFs)",
+          "rljit_downloads/facilities/*.pdf (11 PDFs; exclude 1 .xlsx)",
+          "rljit_downloads/news_and_events/* (10 PDFs: newsletters, brochures)",
+          "rljit_downloads/student_support/* (11 PDFs: placements, MoUs, student support)"
+        ],
+        "FACULTY_INTERNAL": [
+          "rljit_downloads/departments/*/faculty_profiles/* (98 PDFs: faculty CVs/resumes/publication lists)",
+          "rljit_downloads/academics/View_Document_MOMs.pdf (Academic/IQAC MoMs)"
+        ],
+        "HOD_AND_ADMIN": [
+          "rljit_downloads/governance/*_Committee* / *Proceedings* / *Policy* (GC meeting minutes, committee MoMs, institutional policies, organogram, strategic plans)"
+        ],
+        "SENSITIVE_ADMIN": [
+          "rljit_downloads/governance/EOA_Report* / RLJIT_EOA_Report* / VTU_Affiliation* / RLJIT_MANDATORY_DISCLOSURE* / *RTI* (AICTE EOA, VTU Affiliation, Mandatory Disclosure, RTI)"
+        ]
+      }
+    }
+  }
+}
