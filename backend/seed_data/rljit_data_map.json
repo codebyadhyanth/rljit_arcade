@@ -1,6 +1,6 @@
 {
-  "source_root": "C:\\Users\\shrey\\Desktop\\rljit data",
-  "generated_at": "2026-11-26T08:00:00Z",
+  "source_root": "E:\\Community_Based_Project_RLJIT_Arcade\\rljit_arcade_data",
+  "generated_at": "2026-12-01T15:38:00Z",
   "inventory": {
     "total_files_excl_git": 369,
     "total_size_mb": 969.63,
@@ -12,7 +12,25 @@
       "unsupported_by_document_controller": [
         "rljit_downloads/facilities/*.xlsx (not in DOC_ALLOWED_EXTENSIONS: .pdf,.txt,.md,.csv,.png,.jpg,.jpeg,.webp)"
       ]
-    }
+    },
+    "discovered_csvs": [
+      { "path": "rljit_data/rljit_about_leadership.csv", "rows": 20, "headers": ["page_title","role","person_name","message_text","photo_url","source_url","scraped_at"] },
+      { "path": "rljit_data/rljit_academics.csv", "rows": 47, "headers": ["item_name","type","description","file_url","source_url","scraped_at"] },
+      { "path": "rljit_data/rljit_contact_admissions.csv", "rows": 7, "headers": ["page_name","address","phone","email","description","source_url","scraped_at"] },
+      { "path": "rljit_data/rljit_crawl_errors.csv", "rows": 0, "headers": ["url","agent_id","error","timestamp"] },
+      { "path": "rljit_data/rljit_crawl_manifest.csv", "rows": 8, "headers": ["agent_id","pages_assigned","pages_succeeded","pages_failed","rows_written","output_files"] },
+      { "path": "rljit_data/rljit_departments_faculty.csv", "rows": 131, "headers": ["department_name","faculty_name","designation","category","profile_pdf_url","photo_url","source_url","scraped_at"] },
+      { "path": "rljit_data/rljit_departments_labs.csv", "rows": 32, "headers": ["department_name","lab_name","programme","course","equipment_summary","pc_count","budget_lakhs","first_aid_available","source_url","scraped_at"] },
+      { "path": "rljit_data/rljit_departments_news.csv", "rows": 45, "headers": ["department_name","headline","description","image_url","source_url","scraped_at"] },
+      { "path": "rljit_data/rljit_departments_overview.csv", "rows": 9, "headers": ["department_name","established_year","intake","hod_name","vision","mission","peo_summary","pso_summary","teaching_staff_count","non_teaching_staff_count","doctorates_count","mous_count","source_url","scraped_at"] },
+      { "path": "rljit_data/rljit_downloadable_documents.csv", "rows": 364, "headers": ["file_name","file_extension","file_url","linked_from_page","link_text","likely_category","content_type","source_url","scraped_at"] },
+      { "path": "rljit_data/rljit_facilities.csv", "rows": 7, "headers": ["facility_name","description","key_features","image_urls","source_url","scraped_at"] },
+      { "path": "rljit_data/rljit_governance.csv", "rows": 96, "headers": ["section_name","committee_name","members","document_links","source_url","scraped_at"] },
+      { "path": "rljit_data/rljit_news_announcements.csv", "rows": 296, "headers": ["headline","description","event_date","image_url","source_url","scraped_at"] },
+      { "path": "rljit_data/rljit_student_support.csv", "rows": 8, "headers": ["section_name","description","contact_person","contact_details","document_links","source_url","scraped_at"] },
+      { "path": "rljit_download_errors.csv", "rows": 8, "headers": ["url","agent_id","error","timestamp"] },
+      { "path": "rljit_download_manifest.csv", "rows": 364, "headers": ["original_url","local_path","file_size_bytes","sha256","agent_id","status","timestamp"] }
+    ]
   },
   "departments": [
     {

@@ -10,7 +10,8 @@ const BACKEND_DIR = path.resolve(__dirname, '..');
 const ROOT_DIR = path.resolve(BACKEND_DIR, '..');
 const CREDENTIALS_DIR = path.join(ROOT_DIR, 'credentials');
 const DATA_MAP_PATH = path.join(BACKEND_DIR, 'seed_data', 'rljit_data_map.json');
-const RLJIT_DATA_ROOT = 'C:\\Users\\shrey\\Desktop\\rljit data';
+const RLJIT_DATA_ROOT =
+  process.env.RLJIT_DATA_DIR || 'E:\\Community_Based_Project_RLJIT_Arcade\\rljit_arcade_data';
 
 const API_BASE = 'http://127.0.0.1:5000/api/v1';
 const BOOTSTRAP_KEY =
@@ -171,12 +172,16 @@ function csvEscape(val) {
 }
 
 async function writeCSV(filePath, headers, rows) {
-  await fsp.mkdir(path.dirname(filePath), { recursive: true });
+  let targetPath = filePath;
+  if (path.basename(targetPath) === 'student_credentials.csv' && fs.existsSync(targetPath)) {
+    targetPath = path.join(path.dirname(targetPath), 'student_credentials_local.csv');
+  }
+  await fsp.mkdir(path.dirname(targetPath), { recursive: true });
   const lines = [headers.join(',')];
   for (const r of rows) {
     lines.push(headers.map((h) => csvEscape(r[h] ?? '')).join(','));
   }
-  await fsp.writeFile(filePath, lines.join('\n') + '\n', 'utf8');
+  await fsp.writeFile(targetPath, lines.join('\n') + '\n', 'utf8');
 }
 
 function slugifyName(name) {

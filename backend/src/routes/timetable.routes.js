@@ -8,7 +8,7 @@ import {
   upsertTimetableSlots,
   handleSlotSwap,
 } from '../controllers/timetable.controller.js';
-import { verifyJWT, requireHOD, requireFaculty } from '../middlewares/auth.middleware.js';
+import { verifyJWT, requireHOD, requireFacultyOrHOD } from '../middlewares/auth.middleware.js';
 
 const router = Router();
 
@@ -41,7 +41,7 @@ function requireTimetableManager(req, res, next) {
 // Normalized timetable_slots REST endpoints
 router.get('/timetable', verifyJWT, getTimetableSlots);
 router.post('/timetable', verifyJWT, requireTimetableManager, upsertTimetableSlots);
-router.patch('/timetable/:id/swap', verifyJWT, requireFaculty, handleSlotSwap);
+router.patch('/timetable/:id/swap', verifyJWT, requireFacultyOrHOD, handleSlotSwap);
 
 // Master schedule setup (HOD / Super Admin)
 router.post('/timetable/master-setup', verifyJWT, requireHOD, masterSetup);
@@ -50,8 +50,8 @@ router.post('/timetable/master-setup', verifyJWT, requireHOD, masterSetup);
 router.get('/timetable/daily-view', verifyJWT, getDailyView);
 
 // Class swap lifecycle
-router.post('/timetable/swap-request', verifyJWT, requireFaculty, createSwapRequest);
-router.patch('/timetable/swap-approve/:swapId', verifyJWT, requireFaculty, approveSwap);
+router.post('/timetable/swap-request', verifyJWT, requireFacultyOrHOD, createSwapRequest);
+router.patch('/timetable/swap-approve/:swapId', verifyJWT, requireFacultyOrHOD, approveSwap);
 
 export default router;
 

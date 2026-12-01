@@ -14,7 +14,12 @@ const __dirname = path.dirname(__filename);
 
 const BACKEND_ROOT = path.resolve(__dirname, '../..');
 const WORKSPACE_ROOT = path.resolve(__dirname, '../../..');
+const RLJIT_DATA_ROOT = path.resolve(
+  process.env.RLJIT_DATA_DIR || 'E:\\Community_Based_Project_RLJIT_Arcade\\rljit_arcade_data'
+);
 const RLJIT_DATA_BASES = [
+  RLJIT_DATA_ROOT,
+  path.resolve(RLJIT_DATA_ROOT, 'rljit_data'),
   path.resolve(WORKSPACE_ROOT, 'rljit_data'),
   path.resolve(BACKEND_ROOT, 'rljit_data'),
 ];
@@ -91,10 +96,18 @@ function resolveDocumentPath(rawStoragePath) {
       candidate = path.resolve(BACKEND_ROOT, slashNorm);
       storedPath = slashNorm;
     } else if (slashNorm.startsWith('rljit_data/')) {
-      const backendDataCandidate = path.resolve(BACKEND_ROOT, slashNorm);
-      const workspaceDataCandidate = path.resolve(WORKSPACE_ROOT, slashNorm);
-      candidate = fs.existsSync(backendDataCandidate) ? backendDataCandidate : workspaceDataCandidate;
+      const relInsideData = slashNorm.slice('rljit_data/'.length);
+      const candidates = [
+        path.resolve(RLJIT_DATA_ROOT, relInsideData),
+        path.resolve(RLJIT_DATA_ROOT, slashNorm),
+        path.resolve(BACKEND_ROOT, slashNorm),
+        path.resolve(WORKSPACE_ROOT, slashNorm),
+      ];
+      candidate = candidates.find((p) => fs.existsSync(p)) || candidates[0];
       storedPath = slashNorm;
+    } else if (slashNorm.startsWith('rljit_downloads/')) {
+      candidate = path.resolve(RLJIT_DATA_ROOT, slashNorm);
+      storedPath = `rljit_data/${slashNorm}`;
     } else {
       candidate = path.resolve(PRIVATE_VAULT_DIR, slashNorm);
       storedPath = `private_vault/${slashNorm}`;

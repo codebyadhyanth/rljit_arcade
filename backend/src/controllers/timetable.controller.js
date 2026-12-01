@@ -220,12 +220,13 @@ export async function upsertTimetableSlots(req, res) {
         !isSuperAdmin &&
         !isHod &&
         !isAdmOrExmAdmin &&
-        assignedSection &&
-        assignedSection !== sec
+        (!assignedSection || assignedSection !== sec)
       ) {
         return res.status(403).json({
           success: false,
-          error: `Section Scope Violation: Class Coordinator for section '${assignedSection}' cannot manage timetable for section '${sec}'`,
+          error: assignedSection
+            ? `Section Scope Violation: Class Coordinator for section '${assignedSection}' cannot manage timetable for section '${sec}'`
+            : 'Section Scope Violation: Class Coordinator has no assigned section',
         });
       }
 

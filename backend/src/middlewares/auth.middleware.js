@@ -155,6 +155,29 @@ export function requireFaculty(req, res, next) {
 }
 
 /**
+ * Middleware requiring Faculty, HOD (HOD_ADMIN / 'HOD' subRole), or Super Admin authority
+ */
+export function requireFacultyOrHOD(req, res, next) {
+  if (!req.user) {
+    return res.status(401).json({ success: false, error: 'Unauthorized' });
+  }
+
+  const isAllowed =
+    req.user.adminTier === 'SUPER_ADMIN' ||
+    req.user.adminTier === 'HOD_ADMIN' ||
+    req.user.baseRole === 'FACULTY' ||
+    (Array.isArray(req.user.subRoles) && req.user.subRoles.includes('HOD'));
+
+  if (!isAllowed) {
+    return res.status(403).json({
+      success: false,
+      error: 'Forbidden: Faculty or HOD privileges required',
+    });
+  }
+  return next();
+}
+
+/**
  * Middleware requiring Admission Admin sectionCode 'ADM' (or Super Admin)
  */
 export function requireAdmissionAdmin(req, res, next) {
@@ -294,6 +317,7 @@ export default {
   requireSuperAdmin,
   requireHOD,
   requireFaculty,
+  requireFacultyOrHOD,
   requireAdmissionAdmin,
   requireFinanceAdmin,
   requirePrincipal,

@@ -346,6 +346,22 @@ async function main() {
       }
     }
   }
+  if (studentSessions.length === 0) {
+    for (const dept of ['CSE', 'AIML', 'DS', 'CYBER', 'ECE', 'ME']) {
+      const stuCsvPath = path.join(CREDENTIALS_DIR, dept, 'student_credentials.csv');
+      if (!fs.existsSync(stuCsvPath)) continue;
+      const stuRows = await readCsv(stuCsvPath);
+      const sample = stuRows.find((r) => r.username && r.temporaryPassword);
+      if (!sample) continue;
+      try {
+        const s = await loginUser(sample.username, sample.temporaryPassword);
+        studentSessions.push(s);
+        summary.authenticated.students += 1;
+      } catch {
+        // Skip if login fails
+      }
+    }
+  }
 
   // Query active faculty UUIDs by department (read-only SELECT)
   const facRes = await pool.query(
@@ -380,6 +396,7 @@ async function main() {
     // Build unified section list from student table + class_coordinator_credentials.csv
     const sectionMap = new Map(); // key: `${dept}:${sem}:${secCode}` -> { dept, sem, secCode }
     for (const row of stuSecRes.rows) {
+      if (!row.department || !row.semester || !row.section) continue;
       const yr = yearPrefixFromSem(row.semester);
       const secCode = `${yr}${row.section.toUpperCase()}`;
       sectionMap.set(`${row.department}:${row.semester}:${secCode}`, {
@@ -586,7 +603,7 @@ async function main() {
 
   // 4. Populate Venues (Idempotent)
   let venueList = [];
-  if (counts.venues === 0) {
+  if (counts.venues <= 1) {
     const mgtToken = adminSessions.MGT?.token || adminSessions.SUPER.token;
     const venuesSeed = [
       {
@@ -710,11 +727,11 @@ async function main() {
   }
 
   // 5. Populate Venue Bookings + Multi-Tier Reviews (Idempotent)
-  if (counts.venue_bookings === 0 && venueList.length >= 5) {
-    const mgtToken = adminSessions.MGT.token;
-    const prnToken = adminSessions.PRN.token;
-    const plcToken = adminSessions.PLC.token;
-    const sptToken = adminSessions.SPT.token;
+  if (counts.venue_bookings <= 1 && venueList.length >= 5) {
+    const mgtToken = adminSessions.MGT?.token || adminSessions.SUPER.token;
+    const prnToken = adminSessions.PRN?.token || adminSessions.SUPER.token;
+    const plcToken = adminSessions.PLC?.token || adminSessions.SUPER.token;
+    const sptToken = adminSessions.SPT?.token || adminSessions.SUPER.token;
 
     const cseFac = facultyByDept.CSE?.[0];
     const aimlFac = facultyByDept.AIML?.[0];
@@ -969,7 +986,7 @@ async function main() {
 
   // 8. Populate Placement Drives (Idempotent)
   if (counts.placement_drives === 0) {
-    const plcToken = adminSessions.PLC.token;
+    const plcToken = adminSessions.PLC?.token || adminSessions.SUPER.token;
     const drives = [
       {
         company_name: 'Infosys',
@@ -1047,11 +1064,27 @@ async function main() {
     }
   } else {
     summary.placements.skipped = true;
+    const appCntRes = await pool.query('SELECT COUNT(*)::int AS c FROM placement_applications');
+    if (appCntRes.rows[0].c === 0 && studentSessions.length > 0) {
+      const plcToken = adminSessions.PLC?.token || adminSessions.SUPER.token;
+      const drivesRes = await apiRequest('GET', '/placements/drives', null, plcToken);
+      const openDrive = (drivesRes.drives || []).find((d) => d.status === 'OPEN' && d.company_name === 'TCS Digital');
+      if (openDrive) {
+        for (const s of studentSessions) {
+          try {
+            await apiRequest('POST', `/placements/drives/${openDrive.id}/apply`, {}, s.token);
+            summary.placements.applicationsSubmitted += 1;
+          } catch {
+            // Ignore if student CGPA/branch ineligible
+          }
+        }
+      }
+    }
   }
 
   // 9. Populate Finance Records (Idempotent)
   if (counts.finance_records === 0) {
-    const accToken = adminSessions.ACC.token;
+    const accToken = adminSessions.ACC?.token || adminSessions.SUPER.token;
     const feeTypes = [
       { fee_type: 'TUITION_FEE', amount_due: 85000, paid: 85000, fine: 0 },
       { fee_type: 'EXAM_FEE', amount_due: 2500, paid: 0, fine: 0 },
