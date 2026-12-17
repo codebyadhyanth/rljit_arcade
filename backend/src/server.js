@@ -24,6 +24,7 @@ import venueRoutes from './routes/venue.routes.js';
 import portalsRoutes from './routes/portals.routes.js';
 import documentRoutes from './routes/document.routes.js';
 import analyzerRoutes from './routes/analyzer.routes.js';
+import whatsappRoutes from './routes/whatsapp.routes.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -98,6 +99,7 @@ const routers = [
   portalsRoutes,
   documentRoutes,
   analyzerRoutes,
+  whatsappRoutes,
 ];
 
 routers.forEach((r) => {

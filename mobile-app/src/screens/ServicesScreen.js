@@ -26,6 +26,7 @@ import {
   GraduationCap,
   Landmark,
   Layers,
+  MessageCircle,
   ShieldCheck,
   Users,
 } from 'lucide-react-native';
@@ -43,6 +44,7 @@ import {
   MobileDocsVault,
   MobileStudentAnalyzer,
   MobileChatbotPlaceholder,
+  MobileWhatsappTool,
 } from '../components/services/MobileDomainTools';
 import { getUserRoles } from '../components/services/constants';
 
@@ -261,6 +263,7 @@ export default function ServicesScreen({ initialTool = null }) {
           ) : null}
           {activeTool === 'docs_vault' ? <MobileDocsVault /> : null}
           {activeTool === 'student_analyzer' ? <MobileStudentAnalyzer /> : null}
+          {activeTool === 'whatsapp_alerts' && !roles.isStudent ? <MobileWhatsappTool /> : null}
           {activeTool === 'ai_chatbot' ? <MobileChatbotPlaceholder /> : null}
 
           {activeTool === 'provision-authority' && roles.isSuper ? (
@@ -761,6 +764,15 @@ export default function ServicesScreen({ initialTool = null }) {
             subtitle="Cohort risk tiers, 4-factor diagnostic scores, weak subjects, and improvement steps"
             badge="ANALYZER"
             onPress={() => openTool('student_analyzer')}
+          />
+        ) : null}
+        {!roles.isStudent ? (
+          <ServiceCard
+            icon={MessageCircle}
+            title="WhatsApp Alerts"
+            subtitle="Zero-cost Click-to-Chat (wa.me) messaging with campus templates & audit log"
+            badge="FREE"
+            onPress={() => openTool('whatsapp_alerts')}
           />
         ) : null}
         <ServiceCard

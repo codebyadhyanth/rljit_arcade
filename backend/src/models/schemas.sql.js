@@ -713,6 +713,26 @@ export const MIGRATIONS_SQL = `
   CREATE INDEX IF NOT EXISTS idx_institutional_docs_access_tier ON institutional_documents (access_tier);
   CREATE INDEX IF NOT EXISTS idx_institutional_docs_category ON institutional_documents (category);
   CREATE INDEX IF NOT EXISTS idx_institutional_docs_department ON institutional_documents (department);
+
+  -- WhatsApp Click-to-Chat Audit Logs (Zero-Cost Deep-Link Messaging)
+  CREATE TABLE IF NOT EXISTS whatsapp_logs (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    sender_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    sender_username VARCHAR(64) NOT NULL,
+    sender_role VARCHAR(32) NOT NULL,
+    recipient_user_id UUID REFERENCES users(id) ON DELETE SET NULL,
+    recipient_username VARCHAR(64),
+    recipient_name VARCHAR(160),
+    recipient_phone_masked VARCHAR(32) NOT NULL,
+    target_type VARCHAR(16) NOT NULL DEFAULT 'SELF' CHECK (target_type IN ('SELF', 'PARENT', 'CUSTOM')),
+    department VARCHAR(32),
+    category VARCHAR(32) NOT NULL DEFAULT 'CUSTOM',
+    message_text TEXT NOT NULL,
+    wa_link TEXT NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  );
+  CREATE INDEX IF NOT EXISTS idx_whatsapp_logs_sender ON whatsapp_logs (sender_id, created_at DESC);
+  CREATE INDEX IF NOT EXISTS idx_whatsapp_logs_dept ON whatsapp_logs (department, created_at DESC);
 `;
 
 export const VALID_ROLES = ['student', 'faculty', 'admin'];

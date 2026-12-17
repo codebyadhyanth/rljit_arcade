@@ -13,6 +13,7 @@ import StudentAnalyzerPage from './academics/StudentAnalyzerPage';
 import PlacementsPage from './portals/PlacementsPage';
 import FinanceLedgerPage from './portals/FinanceLedgerPage';
 import DocsVaultPage from './documents/DocsVaultPage';
+import WhatsappMessagingPage from './WhatsappMessagingPage';
 import ChatbotPage from './ChatbotPage';
 import ProvisionAuthorityTool from '../components/services/ProvisionAuthorityTool';
 import StudentProvisioningTool from '../components/services/StudentProvisioningTool';
@@ -48,6 +49,7 @@ import {
   Users,
   Database,
   Activity,
+  MessageCircle,
 } from 'lucide-react';
 
 export default function PortalHome() {
@@ -241,6 +243,16 @@ export default function PortalHome() {
             visible: isSuperAdmin,
           },
         ].filter((item) => item.visible),
+      });
+    }
+
+    if (isSuperAdmin || isHod || isFaculty || isAdmin) {
+      groups.push({
+        id: 'whatsapp',
+        type: 'single',
+        label: 'WhatsApp Alerts',
+        view: 'whatsapp',
+        icon: MessageCircle,
       });
     }
 
@@ -671,6 +683,9 @@ export default function PortalHome() {
           {activeView === 'placements' && <PlacementsPage />}
           {activeView === 'finance' && <FinanceLedgerPage />}
           {activeView === 'docs-vault' && <DocsVaultPage />}
+
+          {/* WhatsApp Alerts */}
+          {activeView === 'whatsapp' && <WhatsappMessagingPage />}
 
           {/* AI Chatbot */}
           {activeView === 'chatbot' && <ChatbotPage />}
